@@ -1,0 +1,160 @@
+/* =====================================================================
+   smooth.css — เลเยอร์ animation กลางของเว็บ Our Love Story
+   - ไม่ต้องแก้โค้ดเดิม: ใช้ selector ผูกกับ id/class ที่มีอยู่แล้ว
+   - เคารพ prefers-reduced-motion (ผู้ใช้ที่ปิดแอนิเมชันจะไม่เห็นเอฟเฟกต์เหล่านี้)
+   - ต้องใช้คู่กับ smooth.js
+   ===================================================================== */
+
+:root {
+    --sm-ease-out: cubic-bezier(.22, 1, .36, 1);      /* หน่วงท้ายนุ่ม ๆ */
+    --sm-ease-spring: cubic-bezier(.34, 1.4, .64, 1);  /* เด้งเบา ๆ */
+}
+
+/* ---------- 1) เลื่อนหน้าแบบ smooth ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem; /* กัน header sticky บังหัวข้อ */
+    }
+}
+
+/* ---------- 2) เปลี่ยนหน้า: เฟดเข้า / เฟดออก ----------
+   (เฟดเข้าด้วย CSS, เฟดออกด้วย smooth.js ที่ใส่ class sm-leaving)
+   ใช้ animation แบบ backwards เพื่อไม่ให้ body ค้าง stacking context หลังเล่นจบ */
+@media (prefers-reduced-motion: no-preference) {
+    body { animation: sm-body-in .5s var(--sm-ease-out) backwards; }
+    html.sm-leaving body { opacity: 0; transition: opacity .18s ease-in; }
+}
+@keyframes sm-body-in { from { opacity: 0; } }
+
+/* ---------- 3) สลับโหมดมืด/สว่างแบบ crossfade ---------- */
+html.sm-theme-vt::view-transition-old(root),
+html.sm-theme-vt::view-transition-new(root) {
+    animation-duration: .5s;
+    animation-timing-function: ease;
+}
+/* เบราว์เซอร์ที่ไม่รองรับ View Transitions: ไล่สีองค์ประกอบแทน */
+html.sm-theme-fade *,
+html.sm-theme-fade *::before,
+html.sm-theme-fade *::after {
+    transition: background-color .4s ease, color .4s ease, border-color .4s ease,
+                fill .4s ease, stroke .4s ease, box-shadow .4s ease !important;
+}
+
+/* ---------- 4) โมดัล / lightbox: เฟดเข้า-ออก + แผงเด้งนุ่ม ----------
+   โค้ดเดิมสลับ class "hidden" อยู่แล้ว จึงใช้ transition ของ display (allow-discrete)
+   ทำให้ "ตอนปิด" มีแอนิเมชันด้วย โดยไม่ต้องแก้ JS
+   เบราว์เซอร์เก่าที่ไม่รองรับจะทำงานแบบเดิม (ปรากฏ/หายทันที) ไม่พัง */
+:is(#memory-modal, #detail-modal, #focal-modal, #random-modal,
+    #on-this-day-modal, #settings-modal, #province-modal,
+    #lightbox-modal, #lightbox) {
+    opacity: 1;
+    transition: opacity .3s var(--sm-ease-out), display .3s allow-discrete;
+}
+:is(#memory-modal, #detail-modal, #focal-modal, #random-modal,
+    #on-this-day-modal, #settings-modal, #province-modal,
+    #lightbox-modal, #lightbox).hidden {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease-in, display .22s allow-discrete;
+}
+
+/* แผงด้านใน */
+:is(#memory-modal, #detail-modal, #focal-modal, #random-modal,
+    #on-this-day-modal, #settings-modal, #province-modal) > div:first-of-type,
+:is(#lightbox-wrap, #lb-wrap) {
+    opacity: 1;
+    transform: none;
+    transition: transform .45s var(--sm-ease-spring), opacity .3s ease;
+}
+:is(#memory-modal, #detail-modal, #focal-modal, #random-modal,
+    #on-this-day-modal, #settings-modal, #province-modal).hidden > div:first-of-type,
+:is(#lightbox-modal, #lightbox).hidden :is(#lightbox-wrap, #lb-wrap) {
+    opacity: 0;
+    transform: translateY(18px) scale(.96);
+    transition: transform .22s ease-in, opacity .2s ease-in;
+}
+
+@starting-style {
+    :is(#memory-modal, #detail-modal, #focal-modal, #random-modal,
+        #on-this-day-modal, #settings-modal, #province-modal,
+        #lightbox-modal, #lightbox) {
+        opacity: 0;
+    }
+    :is(#memory-modal, #detail-modal, #focal-modal, #random-modal,
+        #on-this-day-modal, #settings-modal, #province-modal) > div:first-of-type,
+    :is(#lightbox-wrap, #lb-wrap) {
+        opacity: 0;
+        transform: translateY(18px) scale(.96);
+    }
+}
+
+/* ---------- 5) เมนู dropdown: มีแอนิเมชันตอนปิด + รายการไล่เข้าทีละอัน ---------- */
+#nav-menu-panel {
+    transform-origin: top right;
+    transition: opacity .18s var(--sm-ease-out), transform .18s var(--sm-ease-out),
+                display .18s allow-discrete;
+}
+#nav-menu-panel.hidden {
+    opacity: 0;
+    transform: translateY(-6px) scale(.97);
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #nav-menu-panel:not(.hidden) > * {
+        animation: sm-item-in .38s var(--sm-ease-out) backwards;
+    }
+    #nav-menu-panel:not(.hidden) > :nth-child(1) { animation-delay: .02s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(2) { animation-delay: .05s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(3) { animation-delay: .08s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(4) { animation-delay: .11s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(5) { animation-delay: .14s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(6) { animation-delay: .17s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(7) { animation-delay: .20s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(8) { animation-delay: .23s; }
+    #nav-menu-panel:not(.hidden) > :nth-child(n+9) { animation-delay: .26s; }
+}
+@keyframes sm-item-in { from { opacity: 0; transform: translateX(-8px); } }
+
+/* ---------- 6) การ์ดความทรงจำ: เลื่อนลื่นขึ้น + ยกตัวตอน hover ---------- */
+/* พื้นการ์ดทึบ ~88-90% อยู่แล้ว การเบลอแทบไม่เห็นผล แต่กินแรง GPU มากตอนเลื่อน */
+#timeline-container .glass-card,
+#grid-container .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    #timeline-container .glass-card,
+    #grid-container .glass-card {
+        transition: transform .45s var(--sm-ease-out), box-shadow .45s var(--sm-ease-out);
+    }
+    #timeline-container .glass-card:hover,
+    #grid-container .glass-card:hover {
+        transform: translateY(-4px);
+    }
+}
+
+/* ---------- 7) Reveal ตอนเลื่อนถึง (คุมด้วย smooth.js) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .sm-reveal {
+        opacity: 0;
+        transform: translateY(28px) scale(.985);
+    }
+    .sm-reveal.sm-in {
+        opacity: 1;
+        transform: none;
+        transition: opacity .7s var(--sm-ease-out), transform .8s var(--sm-ease-out);
+    }
+}
+
+/* ---------- 8) รูปภาพ: ค่อย ๆ เฟดเข้าเมื่อโหลดเสร็จ ---------- */
+.sm-img-loading { opacity: 0 !important; }
+.sm-img-fade { transition: opacity .6s ease !important; }
+
+/* ---------- 9) กดปุ่มแล้วยุบเล็กน้อย (ใช้ property "scale" แยก จึงไม่ชนกับ transform เดิม) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not(.theme-toggle):not([class*="active:scale"]):active,
+    a.nav-item:active {
+        scale: .95;
+    }
+}

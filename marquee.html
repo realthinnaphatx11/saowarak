@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+    <!-- Login guard: ถ้ายังไม่ผ่านหน้า Login ให้ไปหน้า login.html ก่อน (ต้องอยู่บนสุดของ head) -->
+    <script>
+        if (!localStorage.getItem('anniv_auth')) location.replace('login.html');
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Love Story - ภาพความทรงจำ</title>
@@ -23,7 +27,7 @@
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.525.0/dist/umd/lucide.js"></script>
     <script>
         tailwind.config = {
             theme: { extend: { fontFamily: {
@@ -160,6 +164,9 @@
         html.dark .glass-nav .bg-rose-100 { background-color: rgba(255,111,165,.16); }
         html.dark .glass-nav .text-rose-700 { color: #FFA3C4; }
     </style>
+    <!-- Smooth animations (smooth.css + smooth.js) -->
+    <link rel="stylesheet" href="smooth.css">
+    <script src="smooth.js" defer></script>
 </head>
 <body>
     <header class="sticky top-0 z-40 glass-nav transition-all duration-300">
@@ -355,7 +362,7 @@
         }
         function logout() {
             if (!confirm('ต้องการออกจากระบบ (ล็อกหน้านี้) ใช่ไหม?')) return;
-            try { localStorage.removeItem('anniv_auth'); } catch (e) {}
+            try { localStorage.removeItem('anniv_auth'); } catch (e) {} try { var _a = document.getElementById('bgm-audio'); if (_a) _a.pause(); } catch (e) {}
             location.replace('login.html');
         }
         syncThemeUI();

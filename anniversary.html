@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.525.0/dist/umd/lucide.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <script>
@@ -313,11 +313,11 @@
             box-shadow: 0 10px 22px rgba(255,111,165,.4);
             transform: scale(1.1);
         }
-        .year-tab.is-empty:not([aria-selected="true"]) { opacity: .75; }
+        .year-tab.is-empty:not([aria-selected="true"]) { border-style: dashed; }
         .year-tab .yt-lock { position: absolute; top: -.1rem; right: -.1rem; width: 1.1rem; height: 1.1rem; padding: .17rem; border-radius: 50%; background: #EEE2FA; color: #A374DB; }
         html.dark .tl-track { background: rgba(255,143,184,.2); }
         html.dark .year-tab { background: #2E2030; border-color: rgba(255,143,184,.3); color: #C9B4C0; }
-        html.dark .year-tab.is-passed { background: rgba(255,111,165,.22); border-color: rgba(255,143,184,.6); color: #FFA3C4; }
+        html.dark .year-tab.is-passed { background: linear-gradient(rgba(255,111,165,.22), rgba(255,111,165,.22)), #2E2030; border-color: rgba(255,143,184,.6); color: #FFA3C4; }
         html.dark .year-tab[aria-selected="true"] { background: linear-gradient(135deg, #FF6FA5 0%, #FF9F5A 100%); border-color: transparent; color: #fff; }
 
         .swipe-hint { display: none; text-align: center; font-size: .75rem; margin: -1rem 0 1.25rem; }
@@ -365,6 +365,9 @@
             .phone::after { display: none; }
         }
     </style>
+    <!-- Smooth animations (smooth.css + smooth.js) -->
+    <link rel="stylesheet" href="smooth.css">
+    <script src="smooth.js" defer></script>
 </head>
 <body class="min-h-screen pb-16">
 
@@ -729,6 +732,8 @@
             btn.setAttribute('aria-pressed', String(dark));
             btn.setAttribute('aria-label', label);
             btn.setAttribute('title', label);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', dark ? '#1F1426' : '#FFE8F1');
         }
         function toggleTheme() {
             const dark = document.documentElement.classList.toggle('dark');
@@ -737,7 +742,7 @@
         }
         function logout() {
             if (!confirm('ต้องการออกจากระบบ (ล็อกหน้านี้) ใช่ไหม?')) return;
-            try { localStorage.removeItem('anniv_auth'); } catch (e) {}
+            try { localStorage.removeItem('anniv_auth'); } catch (e) {} try { var _a = document.getElementById('bgm-audio'); if (_a) _a.pause(); } catch (e) {}
             location.replace('login.html');
         }
 
