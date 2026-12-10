@@ -218,20 +218,74 @@ html.dark .ls-logout:hover{background:rgba(255,138,159,.28)}
 
 <script>
 /* ===== แก้รายการหนังตรงนี้ =====
-   t = ชื่อเรื่อง, d = วันที่ดู, n = ข้อความความทรงจำ, c = สีกรอบ,
+   t = ชื่อเรื่อง, d = วันที่ดู, h = โรงหนัง, n = ข้อความความทรงจำ (ไม่บังคับ), s = ชื่อภาษาอังกฤษสำหรับค้นโปสเตอร์ (ไม่บังคับ), c = สีกรอบ,
    y = ปีที่หนังออก (ไม่บังคับ ช่วยให้ค้นเจอเรื่องที่ถูก), id = รหัส IMDb เช่น 'tt3896198' (ไม่บังคับ แม่นที่สุด),
-   p = ที่อยู่ไฟล์โปสเตอร์ เช่น 'posters/lalaland.jpg' (ใส่แล้วจะใช้รูปนี้แทน OMDb)
-   ตัวอย่างด้านล่างเป็นข้อมูลตัวอย่าง ให้เปลี่ยนเป็นเรื่องจริงของเรา */
+   p = ที่อยู่ไฟล์โปสเตอร์ เช่น 'posters/lalaland.jpg' (ใส่แล้วจะใช้รูปนี้แทน OMDb) */
 /* ===== OMDb: ดึงโปสเตอร์อัตโนมัติจากชื่อเรื่อง (omdbapi.com) ===== */
 const OMDB_KEY = 'dafc860d';
 
 const films = [
-  { t:'La La Land', y:'2016', d:'14 ก.พ. 2025', n:'หนังเรื่องแรกที่ดูด้วยกันในโรง ป๊อปคอร์นหมดก่อนหนังเริ่ม', c:'#FF6FA5', p:'' },
-  { t:'Your Name', y:'2016', d:'2 มี.ค. 2025', n:'ร้องไห้พร้อมกัน แล้วหัวเราะกันเองตอนเดินออกมา', c:'#5AC8E8', p:'' },
-  { t:'Spider-Man: Across the Spider-Verse', y:'2023', d:'19 เม.ย. 2025', n:'ที่นั่งแถวเดิมที่เราชอบ และเธอบ่นว่าเสียงดังไป', c:'#FF9F5A', p:'' },
-  { t:'Interstellar', y:'2014', d:'8 มิ.ย. 2025', n:'นั่งนิ่งสามชั่วโมง แล้วคุยต่อกันอีกสองชั่วโมง', c:'#A374DB', p:'' },
-  { t:'Past Lives', y:'2023', d:'30 ส.ค. 2025', n:'เดินกลับบ้านเงียบๆ แต่จับมือแน่นกว่าเดิม', c:'#FFC845', p:'' },
-  { t:'Coco', y:'2017', d:'25 ธ.ค. 2025', n:'หนังที่ดูที่บ้าน ห่มผ้าผืนเดียวกัน', c:'#5ED1A6', p:'' }
+  { t:'Black Adam', d:'23 ต.ค. 2022', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'OMG! รักจังวะ..ผิดจังหวะ', s:'OMG! Oh My Girl', y:'2022', d:'1 พ.ย. 2022', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Black Panther: Wakanda Forever', d:'12 พ.ย. 2022', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'Violent Night', d:'3 ธ.ค. 2022', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'บัวผันฟันยับ', s:'Bua Pun: Beauty and the Blade', y:'2022', d:'7 ธ.ค. 2022', h:'Westgate Cineplex', c:'#FFC845' },
+  { t:'Tid Noi: More Than True Love', d:'15 ก.พ. 2023', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'Ant-Man and the Wasp: Quantumania', d:'22 ก.พ. 2023', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'ขุนพันธ์ 3', s:'Khun Pan 3', y:'2023', d:'8 มี.ค. 2023', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Shazam! Fury of the Gods', d:'18 มี.ค. 2023', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'John Wick: Chapter 4', d:'2 เม.ย. 2023', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'อาตมาฟ้าผ่า', y:'2023', d:'6 เม.ย. 2023', h:'Westgate Cineplex', c:'#FFC845' },
+  { t:'65 ผจญนรกล้านปี', s:'65', y:'2023', d:'19 เม.ย. 2023', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'Operation Fortune: Ruse de Guerre', d:'21 เม.ย. 2023', h:'Lotus Bangyai', c:'#FF6FA5' },
+  { t:'Guardians of the Galaxy Vol. 3', d:'11 พ.ค. 2023', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Fast X', d:'21 พ.ค. 2023', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'The Little Mermaid', y:'2023', d:'28 พ.ค. 2023', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'Spider-Man: Across the Spider-Verse', d:'4 มิ.ย. 2023', h:'Westgate Cineplex', c:'#FFC845' },
+  { t:'Transformers: Rise of the Beasts', d:'11 มิ.ย. 2023', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'The Flash', y:'2023', d:'18 มิ.ย. 2023', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'Indiana Jones and the Dial of Destiny', d:'2 ก.ค. 2023', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Long Live Love!', y:'2023', d:'11 ก.ค. 2023', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'Mission: Impossible – Dead Reckoning Part One', s:'Mission: Impossible - Dead Reckoning Part One', y:'2023', d:'23 ก.ค. 2023', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'Barbie', y:'2023', d:'1 ส.ค. 2023', h:'Westgate Cineplex', c:'#FFC845' },
+  { t:'The Childe', y:'2023', d:'6 ส.ค. 2023', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'Teenage Mutant Ninja Turtles: Mutant Mayhem', d:'25 ส.ค. 2023', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'Blue Beetle', y:'2023', d:'3 ก.ย. 2023', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Retribution', y:'2023', d:'11 ก.ย. 2023', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'The Equalizer 3', d:'17 ก.ย. 2023', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'Expend4bles', d:'21 ก.ย. 2023', h:'Westgate Cineplex', c:'#FFC845' },
+  { t:'Freelance', y:'2023', d:'1 พ.ย. 2023', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'The Marvels', d:'10 พ.ย. 2023', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'The Hunger Games: The Ballad of Songbirds & Snakes', d:'22 พ.ย. 2023', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Wonka', y:'2023', d:'11 ธ.ค. 2023', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'Aquaman and the Lost Kingdom', d:'23 ธ.ค. 2023', h:'Lotus Bangyai', c:'#A374DB' },
+  { t:'The Beekeeper', y:'2024', d:'14 ม.ค. 2024', h:'Lotus Bangyai', c:'#FFC845' },
+  { t:'Argylle', d:'4 ก.พ. 2024', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'The Goldfinger', y:'2023', d:'12 ก.พ. 2024', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'Madame Web', d:'18 ก.พ. 2024', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Dune: Part Two', d:'3 มี.ค. 2024', h:'Lotus Bangyai', c:'#FF9F5A' },
+  { t:'No Way Up', y:'2024', d:'17 มี.ค. 2024', h:'Lotus Bangyai', c:'#A374DB' },
+  { t:'Godzilla x Kong: The New Empire', d:'31 มี.ค. 2024', h:'Lotus Bangyai', c:'#FFC845' },
+  { t:'Bad Boys: Ride or Die', d:'7 มิ.ย. 2024', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'Deadpool & Wolverine', d:'7 ส.ค. 2024', h:'Westgate Cineplex', c:'#FF6FA5' },
+  { t:'Borderlands', y:'2024', d:'14 ส.ค. 2024', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Captain America: Brave New World', d:'4 มี.ค. 2025', h:'Westgate Cineplex', c:'#FF9F5A' },
+  { t:'Ne Zha 2', d:'19 มี.ค. 2025', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'Detective Conan: One-eyed Flashback', d:'3 พ.ค. 2025', h:'Westgate Cineplex', c:'#FFC845' },
+  { t:'Mission: Impossible – The Final Reckoning', s:'Mission: Impossible - The Final Reckoning', y:'2025', d:'17 พ.ค. 2025', h:'Robinson Lifestyle Ratchaphruek', c:'#5ED1A6' },
+  { t:'Lilo & Stitch', y:'2025', d:'24 พ.ค. 2025', h:'Lotus Bangyai', c:'#FF6FA5' },
+  { t:'How to Train Your Dragon', y:'2025', d:'25 มิ.ย. 2025', h:'Westgate Cineplex', c:'#5AC8E8' },
+  { t:'Jurassic World Rebirth', d:'12 ก.ค. 2025', h:'Lotus Bangyai', c:'#FF9F5A' },
+  { t:'The Fantastic Four: First Steps', d:'30 ก.ค. 2025', h:'Westgate Cineplex', c:'#A374DB' },
+  { t:'Demon Slayer: Kimetsu no Yaiba Infinity Castle', d:'25 ส.ค. 2025', h:'Robinson Lifestyle Ratchaphruek', c:'#FFC845' },
+  { t:'4 Tigers', y:'2025', d:'27 ต.ค. 2025', h:'Westgate Cineplex', c:'#5ED1A6' },
+  { t:'Zootopia 2', d:'29 พ.ย. 2025', h:'Lotus Bangyai', c:'#FF6FA5' },
+  { t:'Avatar: Fire and Ash', d:'18 ม.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#5AC8E8' },
+  { t:'Mortal Kombat II', d:'17 พ.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#FF9F5A' },
+  { t:'Minions & Monsters', d:'5 ก.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#A374DB' },
+  { t:'The Odyssey', y:'2026', d:'25 ก.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#FFC845' },
+  { t:'Moana', y:'2026', d:'26 ก.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#5ED1A6' },
+  { t:'Spider-Man: Brand New Day', d:'2 ส.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#FF6FA5' }
 ];
 
 const GAP = 520, Z0 = 700, END = films.length * GAP + 200;
@@ -255,10 +309,10 @@ function showPoster(box, url, title) {
 }
 
 async function omdbPoster(f) {
-  const ck = 'omdb_poster_v1:' + (f.id || f.t + '|' + (f.y || ''));
+  const ck = 'omdb_poster_v1:' + (f.id || (f.s || f.t) + '|' + (f.y || ''));
   try { const c = localStorage.getItem(ck); if (c) return c; } catch (e) {}
   const q = f.id ? 'i=' + encodeURIComponent(f.id)
-    : 't=' + encodeURIComponent(f.t) + '&type=movie' + (f.y ? '&y=' + f.y : '');
+    : 't=' + encodeURIComponent(f.s || f.t) + '&type=movie' + (f.y ? '&y=' + f.y : '');
   try {
     const r = await fetch('https://www.omdbapi.com/?' + q + '&apikey=' + OMDB_KEY);
     if (!r.ok) throw new Error(r.status);
@@ -283,7 +337,7 @@ films.forEach((f, i) => {
   el.style.setProperty('--c', f.c);
   el.innerHTML =
     '<div class="poster"><span><i>🎬</i>' + esc(f.t) + '</span></div>' +
-    '<div class="cap"><small>เรื่องที่ ' + (i + 1) + '</small><h3>' + esc(f.t) + '</h3><p class="d">' + esc(f.d) + '</p><p>' + esc(f.n) + '</p></div>';
+    '<div class="cap"><small>เรื่องที่ ' + (i + 1) + '</small><h3>' + esc(f.t) + '</h3><p class="d">' + esc(f.d) + '</p><p>📍 ' + esc(f.h) + '</p>' + (f.n ? '<p>' + esc(f.n) + '</p>' : '') + '</div>';
   add(el, -(i * GAP + Z0), i);
   const box = el.querySelector('.poster');
   if (f.p) showPoster(box, f.p, f.t);
