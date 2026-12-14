@@ -131,6 +131,12 @@ html.dark .ls-logout:hover{background:rgba(255,138,159,.28)}
 .sign b{display:block;font:600 clamp(44px,8vw,92px)/1.15 'Poppins','Mitr',sans-serif;letter-spacing:-.02em;background:linear-gradient(90deg,#FF6FA5,#FF9F5A,#FFC845);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .15em}
 .sign span{font:400 clamp(14px,2vw,18px) 'Poppins','Prompt',sans-serif;color:var(--muted)}
 
+/* สรุปตอนสุดทางเดิน */
+.sum{white-space:nowrap}
+.sum .total{font-size:clamp(96px,18vw,150px);line-height:1.05}
+.sum strong{display:block;font:500 clamp(22px,3.4vw,30px)/1.4 'Poppins','Mitr',sans-serif}
+.sum .range{display:block;margin-bottom:18px}
+
 #ctl{position:absolute;left:0;right:0;bottom:22px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #pad{display:flex;align-items:center;gap:16px;pointer-events:auto}
 .wbtn{width:64px;height:64px;border-radius:50%;border:1.5px solid #FF6FA5;background:var(--card);color:#FF6FA5;
@@ -143,15 +149,39 @@ html.dark .ls-logout:hover{background:rgba(255,138,159,.28)}
 .wbtn:focus-visible{outline:2px solid #A374DB;outline-offset:2px}
 #hint{font-size:12px;color:var(--muted)}
 
+/* แถบกระโดดตามปี */
+#years{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:6px;max-width:calc(100% - 20px);overflow-x:auto;
+  padding:5px;border-radius:9999px;background:var(--nav);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid var(--line);scrollbar-width:none;cursor:default}
+#years::-webkit-scrollbar{display:none}
+.yr{flex:none;border:0;border-radius:9999px;padding:6px 15px;font:500 13px 'Poppins','Prompt',sans-serif;background:var(--pill);color:var(--pillink);cursor:pointer;
+  transition:background .2s,color .2s,transform .15s}
+.yr:hover{transform:translateY(-1px)}
+.yr.on{background:#FF6FA5;color:#fff}
+.yr:focus-visible{outline:2px solid #A374DB;outline-offset:2px}
+
+/* ให้คะแนนดาว */
+.stars{display:flex;align-items:center;gap:1px;margin-top:8px}
+.star{border:0;background:none;padding:1px 2px;font-size:25px;line-height:1;color:var(--muted);opacity:.4;cursor:pointer;transition:transform .15s,color .15s,opacity .15s}
+.star:hover{transform:scale(1.2)}
+.star.on{color:#FFC845;opacity:1;text-shadow:0 0 9px rgba(255,200,69,.55)}
+.star:focus-visible{outline:2px solid #A374DB;outline-offset:1px;border-radius:4px}
+.rv{margin-left:8px;font-size:11px;color:var(--muted)}
+
 @media (max-width:640px){
   .frame{width:210px;padding:8px 8px 10px}
   .poster span{font-size:16px}
   .cap h3{font-size:15px} .cap p{font-size:11.5px;line-height:1.6}
+  .star{font-size:22px}
+  .yr{padding:6px 12px;font-size:12px}
 }
 </style>
     <!-- Smooth animations (smooth.css + smooth.js) -->
     <link rel="stylesheet" href="smooth.css">
     <script src="smooth.js" defer></script>
+    <!-- Firebase: เก็บคะแนนดาวร่วมกับหน้าอื่น (ใช้ config เดียวกับ index) -->
+    <script src="firebase-config.js"></script>
+    <script type="module" src="firebase-app.js"></script>
 </head>
 <body>
 <header class="ls-nav">
@@ -207,6 +237,7 @@ html.dark .ls-logout:hover{background:rgba(255,138,159,.28)}
   <div id="floor"></div>
   <div id="world"></div>
   <div id="fog"></div>
+  <nav id="years" aria-label="ข้ามไปดูหนังตามปี"></nav>
   <div id="ctl">
     <div id="pad">
       <button id="back" class="wbtn" type="button" aria-label="กดค้างเพื่อถอยหลัง"><i data-lucide="arrow-down"></i>ถอยหลัง</button>
@@ -220,7 +251,8 @@ html.dark .ls-logout:hover{background:rgba(255,138,159,.28)}
 /* ===== แก้รายการหนังตรงนี้ =====
    t = ชื่อเรื่อง, d = วันที่ดู, h = โรงหนัง, n = ข้อความความทรงจำ (ไม่บังคับ), s = ชื่อภาษาอังกฤษสำหรับค้นโปสเตอร์ (ไม่บังคับ), c = สีกรอบ,
    y = ปีที่หนังออก (ไม่บังคับ ช่วยให้ค้นเจอเรื่องที่ถูก), id = รหัส IMDb เช่น 'tt3896198' (ไม่บังคับ แม่นที่สุด),
-   p = ที่อยู่ไฟล์โปสเตอร์ เช่น 'posters/lalaland.jpg' (ใส่แล้วจะใช้รูปนี้แทน OMDb) */
+   p = ที่อยู่ไฟล์โปสเตอร์ เช่น 'posters/lalaland.jpg' (ใส่แล้วจะใช้รูปนี้แทน OMDb),
+   r = คะแนนเริ่มต้น 1-5 ดาว (ไม่บังคับ ถ้ากดให้ดาวในหน้าเว็บ จะใช้ค่าที่กดแทน) */
 /* ===== OMDb: ดึงโปสเตอร์อัตโนมัติจากชื่อเรื่อง (omdbapi.com) ===== */
 const OMDB_KEY = 'dafc860d';
 
@@ -288,7 +320,7 @@ const films = [
   { t:'Spider-Man: Brand New Day', d:'2 ส.ค. 2026', h:'Robinson Lifestyle Ratchaphruek', c:'#FF6FA5' }
 ];
 
-const GAP = 520, Z0 = 700, END = films.length * GAP + 200;
+const GAP = 520, Z0 = 700, END = films.length * GAP + 400;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const world = document.getElementById('world'), floor = document.getElementById('floor'), stage = document.getElementById('stage');
 const esc = s => s.replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -326,6 +358,73 @@ async function omdbPoster(f) {
 
 function add(el, z, i) { world.appendChild(el); items.push({ el, z, i }); }
 
+/* ===== ให้คะแนนดาว (เก็บในเบราว์เซอร์ key = ชื่อเรื่อง + วันที่ดู) ===== */
+const RATE_KEY = 'movie_ratings_v1';
+let ratings = {};
+try { ratings = JSON.parse(localStorage.getItem(RATE_KEY) || '{}') || {}; } catch (e) {}
+const rateKey = f => f.t + '|' + f.d;
+const getRate = f => { const v = ratings[rateKey(f)]; return v === undefined ? (f.r || 0) : v; };
+function setupStars(box, f) {
+  const btns = [];
+  const label = document.createElement('span');
+  label.className = 'rv';
+  const paint = () => {
+    const v = getRate(f);
+    btns.forEach((b, k) => { b.classList.toggle('on', k < v); b.setAttribute('aria-pressed', String(k + 1 === v)); });
+    label.textContent = v ? v + '/5' : 'แตะดาวเพื่อให้คะแนน';
+  };
+  for (let k = 1; k <= 5; k++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'star'; b.textContent = '★';
+    b.setAttribute('aria-label', k + ' ดาว');
+    b.addEventListener('click', () => {
+      ratings[rateKey(f)] = getRate(f) === k ? 0 : k;   // กดดาวเดิมซ้ำ = ล้างคะแนน
+      saveLocal();
+      paint();
+      pushRating(f).then(ok => {
+        if (!ok && window.firestoreApi) { label.textContent = 'บันทึกในเครื่องแล้ว แต่ซิงก์ไม่สำเร็จ'; setTimeout(paint, 3500); }
+      });
+    });
+    btns.push(b); box.appendChild(b);
+  }
+  box.appendChild(label);
+  box.addEventListener('pointerdown', e => e.stopPropagation());   // กันไม่ให้การแตะดาวกลายเป็นการลากจอ
+  box.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+  f._paint = paint;
+  paint();
+}
+
+/* ===== ซิงก์คะแนนกับ Firebase (เก็บใน localStorage ด้วยเป็นตัวสำรอง) ===== */
+const saveLocal = () => { try { localStorage.setItem(RATE_KEY, JSON.stringify(ratings)); } catch (e) {} };
+const rateId = f => {                                  // id เอกสารที่คงที่ต่อเรื่อง (hash ของชื่อ+วันที่ดู)
+  let h1 = 0x811c9dc5, h2 = 5381;
+  for (const ch of rateKey(f)) { const c = ch.codePointAt(0); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = (Math.imul(h2, 33) + c) >>> 0; }
+  return 'm' + h1.toString(36) + h2.toString(36);
+};
+const ratePayload = f => ({ title: f.t, date: f.d, rating: getRate(f) });
+function pushRating(f) {
+  const api = window.firestoreApi;
+  if (!api || !api.saveMovieRating) return Promise.resolve(false);
+  return api.saveMovieRating(rateId(f), ratePayload(f)).then(() => true).catch(e => { console.warn('บันทึกคะแนนไม่สำเร็จ:', f.t, e); return false; });
+}
+async function syncRatings() {
+  const api = window.firestoreApi;
+  if (!api || !api.loadMovieRatings) return;
+  try {
+    const remote = await api.loadMovieRatings();
+    const uploads = [];
+    films.forEach(f => {
+      const k = rateKey(f), r = remote[rateId(f)];
+      if (r && Number.isInteger(r.rating)) ratings[k] = r.rating;          // ใน Firebase มีแล้ว: ใช้ค่านั้น
+      else if (ratings[k] !== undefined) uploads.push(pushRating(f));     // มีแต่ในเครื่อง: อัปโหลดขึ้นไป
+    });
+    saveLocal();
+    films.forEach(f => f._paint && f._paint());
+    await Promise.all(uploads);
+  } catch (e) { console.warn('โหลดคะแนนจาก Firebase ไม่สำเร็จ:', e); }
+}
+if (window.firestoreApi) syncRatings(); else addEventListener('firebase-ready', syncRatings, { once: true });
+
 const sign = document.createElement('div');
 sign.className = 'sign';
 sign.innerHTML = '<b>Our Cinema</b><span>หนังที่เราดูด้วยกัน เดินเข้าไปดูกันเลย</span>';
@@ -337,16 +436,38 @@ films.forEach((f, i) => {
   el.style.setProperty('--c', f.c);
   el.innerHTML =
     '<div class="poster"><span><i>🎬</i>' + esc(f.t) + '</span></div>' +
-    '<div class="cap"><small>เรื่องที่ ' + (i + 1) + '</small><h3>' + esc(f.t) + '</h3><p class="d">' + esc(f.d) + '</p><p>📍 ' + esc(f.h) + '</p>' + (f.n ? '<p>' + esc(f.n) + '</p>' : '') + '</div>';
+    '<div class="cap"><small>เรื่องที่ ' + (i + 1) + '</small><h3>' + esc(f.t) + '</h3><p class="d">' + esc(f.d) + '</p><p>📍 ' + esc(f.h) + '</p>' + (f.n ? '<p>' + esc(f.n) + '</p>' : '') + '<div class="stars" role="group" aria-label="ให้คะแนน ' + esc(f.t) + '"></div></div>';
   add(el, -(i * GAP + Z0), i);
+  setupStars(el.querySelector('.stars'), f);
   const box = el.querySelector('.poster');
   if (f.p) showPoster(box, f.p, f.t);
   else if (OMDB_KEY) omdbPoster(f).then(u => u && showPoster(box, u, f.t));
 });
 
+/* ===== สรุปตอนสุดทาง: คำนวณจากรายการ films อัตโนมัติ ===== */
+const MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const toDate = d => { const [day, m, y] = d.split(' '); return new Date(+y, MONTHS.indexOf(m), +day); };
+function span(a, b) {
+  let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+  if (b.getDate() < a.getDate()) m--;
+  // วันที่เหลือหลังนับเดือนเต็ม (กันกรณีเดือนปลายทางสั้นกว่า)
+  const last = new Date(a.getFullYear(), a.getMonth() + m + 1, 0).getDate();
+  const from = new Date(a.getFullYear(), a.getMonth() + m, Math.min(a.getDate(), last));
+  const days = Math.round((b - from) / 864e5);
+  return [[Math.floor(m / 12), 'ปี'], [m % 12, 'เดือน'], [days, 'วัน']]
+    .filter(x => x[0]).map(x => x.join(' ')).join(' ') || '1 วัน';
+}
+const sorted = [...films].sort((x, y) => toDate(x.d) - toDate(y.d));
+const first = sorted[0], latest = sorted[sorted.length - 1];
+
 const end = document.createElement('div');
-end.className = 'sign';
-end.innerHTML = '<b style="font-size:clamp(30px,5.5vw,60px)">To be continued</b><span>เรื่องต่อไป เรายังไม่ได้ดูด้วยกัน</span>';
+end.className = 'sign sum';
+end.innerHTML =
+  '<span>เราดูหนังด้วยกันมาแล้ว</span>' +
+  '<b class="total">' + films.length + '</b>' +
+  '<strong>เรื่อง ในเวลา ' + span(toDate(first.d), toDate(latest.d)) + '</strong>' +
+  '<span class="range">' + esc(first.d) + ' ถึง ' + esc(latest.d) + '</span>' +
+  '<span>เรื่องต่อไป รอดูด้วยกันนะ</span>';
 add(end, -(films.length * GAP + Z0), -1);
 
 function layout() {
@@ -362,6 +483,32 @@ layout(); addEventListener('resize', layout);
 let pos = 0, target = 0, dir = 0, act = -1;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const go = d => { target = clamp(target + d, 0, END); };
+
+/* ===== ปุ่มกระโดดตามปี: สร้างจากปีในรายการ films อัตโนมัติ ===== */
+const FOCUS = 200;                                   // ตำแหน่ง pos ที่กรอบนั้นอยู่หน้ากล้องพอดี
+const yearBar = document.getElementById('years');
+const yearOf = f => toDate(f.d).getFullYear();
+const yearChips = [];
+let curIdx = 0, atEnd = false;
+function addChip(text, idx, year, isEnd) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'yr'; b.textContent = text;
+  b.dataset.year = year; if (isEnd) b.dataset.end = '1';
+  b.addEventListener('click', () => { dir = 0; target = clamp(idx * GAP + FOCUS, 0, END); });
+  yearBar.appendChild(b); yearChips.push(b);
+}
+[...new Set(films.map(yearOf))].forEach(y => addChip(y, films.findIndex(f => yearOf(f) === y), y, false));
+addChip('สรุป', films.length, 0, true);
+['pointerdown', 'pointermove'].forEach(ev => yearBar.addEventListener(ev, e => e.stopPropagation()));
+function syncYear() {
+  const cy = yearOf(films[curIdx]);
+  yearChips.forEach(b => {
+    const on = atEnd ? !!b.dataset.end : (!b.dataset.end && +b.dataset.year === cy);
+    b.classList.toggle('on', on);
+    if (on) yearBar.scrollTo({ left: b.offsetLeft - yearBar.clientWidth / 2 + b.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+  });
+}
+syncYear();
 
 (function tick() {
   if (dir) go(7 * dir);
@@ -382,7 +529,10 @@ const go = d => { target = clamp(target + d, 0, END); };
   if (best !== act) {
     items.forEach(it => it.i >= 0 && it.el.classList.toggle('on', it.i === best));
     act = best;
+    if (best >= 0 && best !== curIdx) { curIdx = best; syncYear(); }
   }
+  const ae = pos > (films.length - 1) * GAP + FOCUS + GAP * 0.5;
+  if (ae !== atEnd) { atEnd = ae; syncYear(); }
   requestAnimationFrame(tick);
 })();
 
@@ -400,7 +550,7 @@ stage.addEventListener('pointermove', e => { if (lastY === null) return; go((las
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => stage.addEventListener(ev, () => { lastY = null; }));
 stage.addEventListener('wheel', e => { e.preventDefault(); go(e.deltaY * 1.1); }, { passive: false });
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('header')) return;
+  if (e.target.closest && e.target.closest('header, #years, .stars')) return;
   if (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'w') go(170);
   else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 's') go(-170);
   else if (e.key === ' ') { e.preventDefault(); setDir(1); }
