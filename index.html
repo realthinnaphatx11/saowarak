@@ -1942,5 +1942,201 @@
             }, { passive: true });
         })();
     </script>
+<!-- ===== ANNIVERSARY DAY MODE (เปิดอัตโนมัติเมื่อถึงวัน/เดือนของวันเริ่มคบ · พรีวิวได้ด้วย ?anniv=1) ===== -->
+<style>
+#av-overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;color:#fff;text-align:center;font-family:'Prompt',sans-serif;background:radial-gradient(ellipse at 50% 115%,#6a1f66 0%,#2b1247 45%,#0b0720 100%);clip-path:circle(150% at 50% 50%);animation:avIn .8s ease both}
+#av-overlay.leaving{animation:avOut 1s cubic-bezier(.7,0,.3,1) forwards;pointer-events:none}
+@keyframes avIn{from{opacity:0}to{opacity:1}}
+@keyframes avOut{to{clip-path:circle(0% at 50% 50%)}}
+.av-cv{position:absolute;inset:0;width:100%;height:100%}
+.av-stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.2;animation:avTw 3s ease-in-out infinite}
+@keyframes avTw{50%{opacity:1;transform:scale(1.8)}}
+.av-skip{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:3;font-size:12px;color:#ffffffaa;border:1px solid #ffffff44;border-radius:99px;padding:5px 14px;background:#ffffff14}
+.av-count{position:relative;z-index:2;font:700 min(38vw,220px)/1 'Mitr',sans-serif;background:linear-gradient(180deg,#fff,#ffb6d5 55%,#ff9f5a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px #ff6fa5aa)}
+.av-count.pop{animation:avPop .9s cubic-bezier(.2,1.3,.4,1)}
+@keyframes avPop{0%{transform:scale(.3);opacity:0}35%{transform:scale(1.15);opacity:1}100%{transform:scale(.9);opacity:.15}}
+.av-final{position:relative;z-index:2;padding:20px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.av-final[hidden]{display:none}
+.av-final>*{opacity:0;animation:avUp .8s ease forwards}
+.av-kicker{letter-spacing:.5em;font-size:13px;color:#ffd98a;animation-delay:.1s!important}
+.av-title{animation-delay:.2s!important;line-height:1}
+.av-n{display:block;font:700 clamp(4rem,22vw,9rem)/1 'Mitr',sans-serif;background:linear-gradient(100deg,#ffc845,#fff6c9,#ff6fa5,#ffc845);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:avShine 3s linear infinite;filter:drop-shadow(0 0 22px #ff6fa588)}
+@keyframes avShine{to{background-position:-250% 0}}
+.av-w{font-family:'Sacramento',cursive;font-size:clamp(3rem,15vw,6.5rem);color:#ffe9b0;text-shadow:0 0 18px #ff6fa5,0 0 40px #ff6fa588;margin-top:-.15em}
+.av-w .ch{display:inline-block;opacity:0;animation:avLetter .8s cubic-bezier(.2,1.5,.4,1) forwards;animation-delay:calc(var(--i)*70ms + .6s)}
+@keyframes avLetter{from{opacity:0;transform:translateY(40px) scale(.4) rotate(-10deg)}to{opacity:1;transform:none}}
+.av-names{font:500 clamp(1.1rem,5vw,1.8rem)/1.4 'Mitr',sans-serif;animation-delay:1.8s!important}
+.av-names i{font-style:normal;color:#ff6fa5;display:inline-block;animation:avBeat 1.2s infinite}
+@keyframes avBeat{0%,40%,100%{transform:scale(1)}15%,55%{transform:scale(1.35)}}
+.av-sub{font-size:clamp(.95rem,4vw,1.2rem);color:#ffd7e8;animation-delay:2.1s!important}
+.av-days{font-size:clamp(.9rem,3.8vw,1.1rem);color:#ffffffcc;animation-delay:2.4s!important}
+.av-days b{font:700 1.6em 'Mitr',sans-serif;color:#ffc845;padding:0 .15em}
+.av-enter{margin-top:14px;padding:13px 30px;border-radius:99px;font:500 1rem 'Prompt',sans-serif;color:#fff;background:linear-gradient(90deg,#ff6fa5,#ff9f5a);box-shadow:0 0 0 0 #ff6fa5aa,0 10px 30px #ff6fa555;animation:avUp .8s 2.9s ease forwards,avRing 2s 3.7s infinite!important}
+@keyframes avRing{70%{box-shadow:0 0 0 18px #ff6fa500,0 10px 30px #ff6fa555}}
+@keyframes avUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* หลังเข้าเว็บ: โหมดฉลอง */
+html:not(.dark) body.anniv-day{background:linear-gradient(120deg,#FFDCEC,#FFF0D2,#EBDBFF,#D8F3FF,#FFDCEC);background-size:300% 300%;animation:avBg 14s ease infinite}
+@keyframes avBg{50%{background-position:100% 50%}}
+.anniv-hero{border-color:#ffc845!important;animation:avGlow 2.4s ease-in-out infinite}
+@keyframes avGlow{50%{box-shadow:0 0 0 4px #ffc84544,0 0 45px 8px #ff6fa566}}
+.anniv-hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffffaa 50%,transparent 65%);transform:translateX(-130%);animation:avSweep 4.5s ease-in-out infinite}
+@keyframes avSweep{60%,100%{transform:translateX(130%)}}
+.av-banner{display:inline-block;margin-bottom:6px;font:400 clamp(1.8rem,7vw,2.8rem)/1.2 'Sacramento',cursive;background:linear-gradient(100deg,#ff4f93,#ff9f5a,#ffc845,#a374db,#ff4f93);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:avShine 5s linear infinite}
+#av-bg{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+#av-float{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#av-float span{position:absolute;bottom:-60px;animation:avRise linear forwards;will-change:transform}
+@keyframes avRise{0%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(22px,-30vh) rotate(8deg)}50%{transform:translate(-22px,-62vh) rotate(-8deg)}75%{transform:translate(22px,-92vh) rotate(8deg)}100%{transform:translate(0,-125vh)}}
+.av-replay{position:fixed;left:14px;bottom:14px;z-index:45;width:46px;height:46px;border-radius:50%;font-size:22px;background:#fffffff0;border:2px solid #ffc845;box-shadow:0 6px 20px #ff6fa555;animation:avBeat 2s infinite}
+@media(prefers-reduced-motion:reduce){.av-stars i,.av-n,.av-banner,.anniv-hero,.anniv-hero::after,.av-replay,body.anniv-day{animation:none!important}}
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__avInit) return; window.__avInit = true;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+  const COLORS = ['#FF6FA5', '#FF9F5A', '#FFC845', '#A374DB', '#5AC8E8', '#5ED1A6', '#ffffff', '#FFB6C1'];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+  // ---------- เอนจินพลุ (canvas) ----------
+  function FW(cv, o) {
+    o = o || {};
+    const ctx = cv.getContext('2d'), P = [], R = [];
+    let W = 0, H = 0, raf = 0, last = 0, acc = 0;
+    function size() { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    function burst(x, y, type, s) {
+      s = (s || 1) * (o.scale || 1); type = type || pick(['circle', 'heart', 'ring', 'circle', 'heart']);
+      const c1 = pick(COLORS), c2 = pick(COLORS), n = type === 'circle' ? 80 : 60;
+      for (let i = 0; i < n; i++) {
+        const t = i / n * Math.PI * 2; let vx, vy, g = .04;
+        if (type === 'heart') { vx = 16 * Math.pow(Math.sin(t), 3) * .3; vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .3; g = .012; }
+        else if (type === 'ring') { vx = Math.cos(t) * 5.5; vy = Math.sin(t) * 5.5; g = .02; }
+        else { const a = Math.random() * 6.283, sp = rnd(1, 7); vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; }
+        P.push({ x, y, vx: vx * s, vy: vy * s, g, l: 1, d: rnd(.009, .018), c: i % 3 ? c1 : c2, r: rnd(1.4, 2.6) });
+      }
+    }
+    function rocket(x, ty, type) { R.push({ x: x != null ? x : rnd(W * .15, W * .85), y: H + 10, vy: -rnd(9, 12), ty: ty != null ? ty : rnd(H * .15, H * .5), type }); }
+    function volley(n) { for (let i = 0; i < n; i++) setTimeout(() => raf && burst(rnd(W * .1, W * .9), rnd(H * .12, H * .55)), i * 160); }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      const k = Math.max(.2, Math.min((t - last) / 16.67 || 1, 3)); last = t;
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,' + Math.min(.25 * k, .6) + ')'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = R.length - 1; i >= 0; i--) {
+        const r = R[i]; r.y += r.vy * k; r.vy *= .992;
+        P.push({ x: r.x + rnd(-1, 1), y: r.y, vx: rnd(-.3, .3), vy: rnd(.3, 1), g: .02, l: .7, d: .05, c: '#ffd9a0', r: 1.4 });
+        if (r.y <= r.ty) { burst(r.x, r.y, r.type); R.splice(i, 1); }
+      }
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i]; p.vx *= Math.pow(.965, k); p.vy = p.vy * Math.pow(.965, k) + p.g * k; p.x += p.vx * k; p.y += p.vy * k; p.l -= p.d * k;
+        if (p.l <= 0) { P.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, p.l * 1.4); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (o.autoMs && (acc += 16.67 * k) > o.autoMs) { acc = 0; rocket(); }
+    }
+    function start() { size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function stop() { cancelAnimationFrame(raf); raf = 0; P.length = R.length = 0; ctx.clearRect(0, 0, W, H); }
+    addEventListener('resize', () => raf && size());
+    return { start, stop, burst, rocket, volley };
+  }
+
+  // ---------- ตรวจว่าเป็นวันครบรอบ (หรือโหมดพรีวิว) ----------
+  function info() {
+    const s = (typeof settings !== 'undefined' && settings && settings.startDate) || '2023-01-09';
+    const [y, m, d] = s.split('-').map(Number);
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const forced = window.__ANNIV_FORCE || /[?&]anniv(=|&|$)/.test(location.search);
+    let ty = today.getFullYear(), target = new Date(ty, m - 1, d);
+    const isToday = +target === +today;
+    if (!isToday && !forced) return null;
+    if (!isToday && target < today) { ty++; target = new Date(ty, m - 1, d); }
+    const years = ty - y; if (years <= 0) return null;
+    const days = Math.round((target - new Date(y, m - 1, d)) / 864e5) + 1;
+    const el1 = document.getElementById('couple-name-1'), el2 = document.getElementById('couple-name-2');
+    return { years, days, n1: el1 ? el1.textContent : 'ทินภัทร', n2: el2 ? el2.textContent : 'เสาวลักษณ์', isToday };
+  }
+
+  // ---------- หน้าเปิดตัวเต็มจอ ----------
+  let ov = null, modeOn = false;
+  function intro(I) {
+    if (ov) return;
+    let skipped = false, fw;
+    ov = document.createElement('div'); ov.id = 'av-overlay';
+    ov.innerHTML = '<div class="av-stars"></div><canvas class="av-cv"></canvas><button class="av-skip" type="button">ข้าม ›</button><div class="av-count"></div>' +
+      '<div class="av-final" hidden><div class="av-kicker">✦ HAPPY ✦</div><div class="av-title"><span class="av-n">' + ord(I.years) + '</span><div class="av-w">' +
+      'Anniversary'.split('').map((c, i) => '<span class="ch" style="--i:' + i + '">' + c + '</span>').join('') + '</div></div>' +
+      '<div class="av-names">' + esc(I.n1) + ' <i>♥</i> ' + esc(I.n2) + '</div><p class="av-sub">สุขสันต์วันครบรอบ ' + I.years + ' ปี</p>' +
+      '<p class="av-days">เราอยู่ด้วยกันมาแล้ว <b>0</b> วัน</p><button class="av-enter" type="button">เข้าสู่ความทรงจำของเรา 💖</button></div>';
+    document.body.appendChild(ov);
+    document.documentElement.style.overflow = 'hidden';
+    const st = ov.querySelector('.av-stars');
+    for (let i = 0; i < 70; i++) { const s = document.createElement('i'); s.style.cssText = 'left:' + rnd(0, 100) + '%;top:' + rnd(0, 100) + '%;animation-delay:' + rnd(0, 3) + 's'; st.appendChild(s); }
+    fw = FW(ov.querySelector('.av-cv'), { autoMs: 0 }); fw.start();
+    ov.addEventListener('pointerdown', e => { if (!e.target.closest('button')) fw.burst(e.clientX, e.clientY, 'heart', 1.1); });
+    const cnt = ov.querySelector('.av-count'), fin = ov.querySelector('.av-final');
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function reveal() {
+      cnt.style.display = 'none'; fin.hidden = false; fw.volley(7);
+      setInterval(() => { if (ov) fw.rocket(); }, reduce ? 1e9 : 900);
+      const b = ov.querySelector('.av-days b'), t0 = performance.now();
+      (function tick(t) { const p = Math.min((t - t0 - 2400) / 2200, 1); b.textContent = Math.round(I.days * (p < 0 ? 0 : 1 - Math.pow(1 - p, 3))).toLocaleString('th-TH'); if (p < 1) requestAnimationFrame(tick); })(t0);
+    }
+    ov.querySelector('.av-skip').onclick = () => { skipped = true; if (fin.hidden) reveal(); };
+    ov.querySelector('.av-enter').onclick = () => {
+      fw.volley(5); sessionStorage.setItem('av_seen_' + new Date().toDateString(), '1');
+      ov.classList.add('leaving'); enterMode(I);
+      setTimeout(() => { fw.stop(); ov.remove(); ov = null; document.documentElement.style.overflow = ''; }, 1000);
+    };
+    (async function () {
+      if (reduce) { reveal(); return; }
+      await sleep(600);
+      for (const n of [3, 2, 1]) {
+        if (skipped) return;
+        cnt.textContent = n; cnt.classList.remove('pop'); void cnt.offsetWidth; cnt.classList.add('pop');
+        fw.rocket(rnd(innerWidth * .2, innerWidth * .8), rnd(innerHeight * .15, innerHeight * .4));
+        await sleep(1000);
+      }
+      if (!skipped) reveal();
+    })();
+  }
+
+  // ---------- โหมดฉลองหลังเข้าเว็บ ----------
+  function enterMode(I) {
+    if (modeOn) return; modeOn = true;
+    document.body.classList.add('anniv-day');
+    const hero = document.querySelector('main > section'), box = hero && hero.querySelector('.relative.z-10');
+    if (hero && box) { hero.classList.add('anniv-hero'); const b = document.createElement('div'); b.className = 'av-banner'; b.textContent = '🎉 Happy ' + ord(I.years) + ' Anniversary 🎉'; box.prepend(b); }
+    const rb = document.createElement('button'); rb.className = 'av-replay'; rb.type = 'button'; rb.title = 'ดูพลุอีกครั้ง'; rb.textContent = '🎆';
+    rb.onclick = () => { const J = info() || I; intro(J); }; document.body.appendChild(rb);
+    if (reduce) return;
+    const cv = document.createElement('canvas'); cv.id = 'av-bg'; document.body.appendChild(cv);
+    const fw = FW(cv, { autoMs: 2600, scale: .75 }); fw.start();
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('button,a,input,select,textarea,label')) fw.burst(e.clientX, e.clientY, 'heart', .9); });
+    const fl = document.createElement('div'); fl.id = 'av-float'; document.body.appendChild(fl);
+    const E = ['🎈', '💖', '💗', '🎉', '✨', '🌸', '💕', '🎈'];
+    setInterval(() => {
+      if (document.hidden || fl.childElementCount > 14) return;
+      const s = document.createElement('span'); s.textContent = pick(E);
+      s.style.cssText = 'left:' + rnd(2, 95) + 'vw;font-size:' + rnd(18, 40) + 'px;animation-duration:' + rnd(9, 15) + 's;opacity:' + rnd(.6, .95);
+      fl.appendChild(s); setTimeout(() => s.remove(), 15500);
+    }, 800);
+  }
+
+  function boot() {
+    const I = info(); if (!I) return;
+    const seen = sessionStorage.getItem('av_seen_' + new Date().toDateString());
+    if (seen && !/[?&]anniv/.test(location.search) && !window.__ANNIV_FORCE) { enterMode(I); return; }
+    intro(I);
+  }
+  const go = () => setTimeout(boot, 900);
+  document.readyState === 'complete' ? go() : addEventListener('load', go);
+})();
+</script>
+<!-- ===== END ANNIVERSARY DAY MODE ===== -->
+
 </body>
 </html>
